@@ -55,6 +55,49 @@ Supported notation: `R U F L D B` with `'`, `2` and `3`, wide moves (`Rw`, `r`),
 
 Auto-detection first looks at visible elements whose id or class contains "scramble". If none match, it uses the longest line of page text that is mostly moves.
 
+## Color grid widget
+
+Embed `https://cube.blueedge.me/grid` in Notion after deploying the updated app.
+The page contains only a themed-background grid with square cells and
+1-pixel gaps, without a heading or controls.
+
+Example: `https://cube.blueedge.me/grid?size=sm&r=6&c=12`
+
+| Parameter | Default | Values |
+| --- | --- | --- |
+| `size` | `md` | `sm` (16px), `md` (20px), `lg` (24px) |
+| `r` | `10` | Number of rows, 1 to 100 |
+| `c` | `10` | Number of columns, 1 to 100 |
+| `s` | All gray | Row-major state: `0` gray, `1` green, `2` red; missing cells are gray |
+| `th` | `1` | `0` light, `1` dark; selects the page background and cell palette |
+
+Dark mode uses a #191919 background; light mode uses white. Both widgets use
+the selected theme's gray; green (#22c55e) and red (#ef4444) stay the same in
+both themes. The SVG background remains
+transparent regardless of theme. Invalid or repeated `th` values return HTTP 400.
+
+Click a cell to cycle gray → green → red → gray. Buttons also work with
+Tab and Enter/Space. Each change updates `s` in the current URL without a reload
+or a new browser history entry. Reload or share that updated URL to preserve the
+colors; localStorage is not used. For example: `/grid?r=2&c=4&s=0121220`.
+Inside Notion, only the iframe's current URL changes: Notion's saved embed link
+is not updated automatically. To keep changes across embed reloads, update the
+saved embed link with the new state.
+Invalid URL parameters return HTTP 400 with an error message.
+
+### Static SVG alternative
+
+Use `https://cube.blueedge.me/api/grid?size=sm&r=2&c=4&s=0121220` as an
+image URL in Notion. It returns a transparent SVG sized exactly to the grid,
+with the same themed colors, square cells, 1-pixel gaps, and `size`, `r`, `c`, `th` defaults.
+The `s` string fills cells left-to-right, then top-to-bottom: `0` is gray,
+`1` is green, and `2` is red. Missing digits (or missing `s`) are gray.
+Invalid digits, repeated parameters, or more than `r × c` digits return HTTP 400.
+GET, HEAD and CORS OPTIONS are supported.
+
+This image is static: clicking does not change cells. Both widgets accept the
+same URL state; change `/grid` to `/api/grid` to render that state as an image.
+
 ## Scramble SVG API
 
 **Endpoint:** `GET https://cube.blueedge.me/api/scramble?algorithm=<URL-encoded moves>`
